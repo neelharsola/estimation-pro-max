@@ -310,6 +310,7 @@ export default function EstimationWizard({ open, onOpenChange, onComplete }: Est
                             type="number"
                             value={feature.estimatedHours}
                             onChange={(e) => updateFeature(feature.id, "estimatedHours", parseInt(e.target.value) || 0)}
+                            onFocus={(e) => e.target.select()}
                             placeholder="40"
                           />
                         </div>
@@ -424,6 +425,7 @@ export default function EstimationWizard({ open, onOpenChange, onComplete }: Est
                             type="number"
                             value={resource.hours}
                             onChange={(e) => updateResource(resource.id, "hours", parseInt(e.target.value) || 0)}
+                            onFocus={(e) => e.target.select()}
                             placeholder="160"
                           />
                         </TableCell>
@@ -465,38 +467,43 @@ export default function EstimationWizard({ open, onOpenChange, onComplete }: Est
         </DialogHeader>
 
         {/* Progress Steps */}
-        <div className="flex items-center justify-between mb-6">
-          {steps.map((step, index) => (
-            <div key={step.id} className="flex items-center">
-              <div className={`flex items-center gap-2 ${
-                currentStep === step.id 
-                  ? "text-primary" 
-                  : currentStep > step.id 
-                    ? "text-green-500" 
-                    : "text-muted-foreground"
-              }`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 ${
+        <div className="flex items-center justify-center mb-6">
+          <div className="flex items-center gap-4">
+            {steps.map((step, index) => (
+              <div key={step.id} className="flex items-center">
+                <div className={`flex items-center gap-3 ${
                   currentStep === step.id 
-                    ? "border-primary bg-primary/10" 
-                    : currentStep > step.id
-                      ? "border-green-500 bg-green-500/10"
-                      : "border-muted-foreground/30"
+                    ? "text-primary" 
+                    : currentStep > step.id 
+                      ? "text-green-500" 
+                      : "text-muted-foreground"
                 }`}>
-                  {currentStep > step.id ? (
-                    <Check className="w-4 h-4" />
-                  ) : (
-                    <step.icon className="w-4 h-4" />
-                  )}
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 text-sm font-semibold ${
+                    currentStep === step.id 
+                      ? "border-primary bg-primary/10 text-primary" 
+                      : currentStep > step.id
+                        ? "border-green-500 bg-green-500/10 text-green-500"
+                        : "border-muted-foreground/30 text-muted-foreground"
+                  }`}>
+                    {currentStep > step.id ? (
+                      <Check className="w-4 h-4" />
+                    ) : (
+                      step.id
+                    )}
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="font-medium text-sm">{step.title}</span>
+                    <span className="text-xs opacity-60">Step {step.id}</span>
+                  </div>
                 </div>
-                <span className="font-medium">{step.title}</span>
+                {index < steps.length - 1 && (
+                  <div className={`w-16 h-0.5 mx-6 ${
+                    currentStep > step.id ? "bg-green-500" : "bg-muted-foreground/30"
+                  }`} />
+                )}
               </div>
-              {index < steps.length - 1 && (
-                <div className={`w-20 h-0.5 mx-4 ${
-                  currentStep > step.id ? "bg-green-500" : "bg-muted-foreground/30"
-                }`} />
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
         {/* Step Content */}

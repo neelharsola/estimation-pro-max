@@ -298,27 +298,32 @@ export default function Proposals() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => console.log('View proposal:', proposal.id)}>
                           <Eye className="mr-2 h-4 w-4" />
                           View Details
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => console.log('Edit proposal:', proposal.id)}>
                           <Edit className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => console.log('Export PDF:', proposal.id)}>
                           <Download className="mr-2 h-4 w-4" />
                           Export PDF
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => console.log('Export DOCX:', proposal.id)}>
                           <Download className="mr-2 h-4 w-4" />
                           Export DOCX
                         </DropdownMenuItem>
                         {proposal.status === "draft" && (
                           <>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => {
+                              const updatedProposals = proposals.map(p => 
+                                p.id === proposal.id ? { ...p, status: "sent", sentAt: new Date().toISOString().split('T')[0] } : p
+                              );
+                              setProposals(updatedProposals);
+                            }}>
                               <Send className="mr-2 h-4 w-4" />
                               Send to Client
                             </DropdownMenuItem>
