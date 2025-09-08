@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import EstimationWizard from "@/components/forms/EstimationWizard";
 import {
   Select,
   SelectContent,
@@ -37,7 +38,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const estimations = [
+const initialEstimations = [
   {
     id: "EST-001",
     client: "Acme Corp",
@@ -115,6 +116,12 @@ const getStatusBadge = (status: string) => {
 export default function Estimations() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [estimations, setEstimations] = useState(initialEstimations);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+
+  const handleNewEstimation = (newEstimation: any) => {
+    setEstimations(prev => [newEstimation, ...prev]);
+  };
 
   const filteredEstimations = estimations.filter((estimation) => {
     const matchesSearch = estimation.project.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -134,7 +141,7 @@ export default function Estimations() {
             Manage project estimations and review workflows
           </p>
         </div>
-        <Button className="gap-2 btn-primary">
+        <Button onClick={() => setIsWizardOpen(true)} className="gap-2 btn-primary">
           <Plus className="w-4 h-4" />
           New Estimation
         </Button>
@@ -254,6 +261,12 @@ export default function Estimations() {
           </Table>
         </CardContent>
       </Card>
+
+      <EstimationWizard 
+        open={isWizardOpen} 
+        onOpenChange={setIsWizardOpen}
+        onComplete={handleNewEstimation}
+      />
     </div>
   );
 }

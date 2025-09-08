@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import EstimationWizard from "@/components/forms/EstimationWizard";
 import { 
   Calculator, 
   FileText, 
@@ -86,6 +88,8 @@ const getStatusBadge = (status: string) => {
 };
 
 export default function Dashboard() {
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -101,7 +105,7 @@ export default function Dashboard() {
             <Users className="w-4 h-4" />
             Team View
           </Button>
-          <Button className="gap-2 btn-primary">
+          <Button onClick={() => setIsWizardOpen(true)} className="gap-2 btn-primary">
             <Plus className="w-4 h-4" />
             New Estimation
           </Button>
@@ -183,7 +187,7 @@ export default function Dashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Button variant="outline" className="w-full justify-start gap-3 h-12">
+            <Button onClick={() => setIsWizardOpen(true)} variant="outline" className="w-full justify-start gap-3 h-12">
               <Calculator className="w-5 h-5 text-primary" />
               <div className="text-left">
                 <p className="font-medium">Create New Estimation</p>
@@ -214,6 +218,12 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <EstimationWizard 
+        open={isWizardOpen} 
+        onOpenChange={setIsWizardOpen}
+        onComplete={() => {}}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import NewRoleDialog from "@/components/forms/NewRoleDialog";
 import {
   Table,
   TableBody,
@@ -64,6 +65,12 @@ export default function Pricing() {
   const [editingCell, setEditingCell] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
   const [data, setData] = useState(pricingData);
+  const [isNewRoleOpen, setIsNewRoleOpen] = useState(false);
+
+  const handleNewRole = (newRole: any) => {
+    // Add logic to handle new role creation
+    console.log("New role created:", newRole);
+  };
 
   const handleEdit = (role: string, region: string) => {
     const cellKey = `${role}-${region}`;
@@ -116,7 +123,7 @@ export default function Pricing() {
             <History className="w-4 h-4" />
             Version History
           </Button>
-          <Button className="gap-2 btn-primary">
+          <Button onClick={() => setIsNewRoleOpen(true)} className="gap-2 btn-primary">
             <Plus className="w-4 h-4" />
             Add New Role
           </Button>
@@ -303,6 +310,12 @@ export default function Pricing() {
           </div>
         </CardContent>
       </Card>
+
+      <NewRoleDialog 
+        open={isNewRoleOpen} 
+        onOpenChange={setIsNewRoleOpen}
+        onComplete={handleNewRole}
+      />
     </div>
   );
 }

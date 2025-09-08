@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import NewProposalDialog from "@/components/forms/NewProposalDialog";
 import {
   Select,
   SelectContent,
@@ -39,7 +40,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const proposals = [
+const initialProposals = [
   {
     id: "PROP-001",
     client: "Acme Corp",
@@ -117,6 +118,12 @@ const getStatusBadge = (status: string) => {
 export default function Proposals() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [proposals, setProposals] = useState(initialProposals);
+  const [isNewProposalOpen, setIsNewProposalOpen] = useState(false);
+
+  const handleNewProposal = (newProposal: any) => {
+    setProposals(prev => [newProposal, ...prev]);
+  };
 
   const filteredProposals = proposals.filter((proposal) => {
     const matchesSearch = proposal.project.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -136,7 +143,7 @@ export default function Proposals() {
             Manage client proposals and track their status
           </p>
         </div>
-        <Button className="gap-2 btn-primary">
+        <Button onClick={() => setIsNewProposalOpen(true)} className="gap-2 btn-primary">
           <Plus className="w-4 h-4" />
           New Proposal
         </Button>
@@ -326,6 +333,12 @@ export default function Proposals() {
           </Table>
         </CardContent>
       </Card>
+
+      <NewProposalDialog 
+        open={isNewProposalOpen} 
+        onOpenChange={setIsNewProposalOpen}
+        onComplete={handleNewProposal}
+      />
     </div>
   );
 }
