@@ -191,21 +191,33 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="space-y-3">
             {/* Admin view-only - no creation buttons */}
-            <Button variant="outline" className="w-full justify-start gap-3 h-12" disabled>
+            <Button 
+              variant="outline" 
+              className="w-full justify-start gap-3 h-12"
+              onClick={() => window.location.href = '/estimations'}
+            >
               <Calculator className="w-5 h-5 text-primary" />
               <div className="text-left">
                 <p className="font-medium">View Estimations</p>
                 <p className="text-xs text-muted-foreground">Browse all project estimations</p>
               </div>
             </Button>
-            <Button variant="outline" className="w-full justify-start gap-3 h-12">
+            <Button 
+              variant="outline" 
+              className="w-full justify-start gap-3 h-12"
+              onClick={() => window.location.href = '/estimations?filter=pending_review'}
+            >
               <CheckCircle className="w-5 h-5 text-green-500" />
               <div className="text-left">
                 <p className="font-medium">Review Pending</p>
                 <p className="text-xs text-muted-foreground">8 estimations waiting for review</p>
               </div>
             </Button>
-            <Button variant="outline" className="w-full justify-start gap-3 h-12">
+            <Button 
+              variant="outline" 
+              className="w-full justify-start gap-3 h-12"
+              onClick={() => window.location.href = '/pricing'}
+            >
               <DollarSign className="w-5 h-5 text-green-600" />
               <div className="text-left">
                 <p className="font-medium">Update Pricing</p>

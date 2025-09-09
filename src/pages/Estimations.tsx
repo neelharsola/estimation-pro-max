@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import EstimationWizard from "@/components/forms/EstimationWizard";
+import EstimationDetailsDialog from "@/components/dialogs/EstimationDetailsDialog";
 import {
   Select,
   SelectContent,
@@ -118,9 +119,22 @@ export default function Estimations() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [estimations, setEstimations] = useState(initialEstimations);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [selectedEstimation, setSelectedEstimation] = useState<any>(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   const handleNewEstimation = (newEstimation: any) => {
     setEstimations(prev => [newEstimation, ...prev]);
+  };
+
+  const handleViewDetails = (estimation: any) => {
+    setSelectedEstimation(estimation);
+    setIsDetailsOpen(true);
+  };
+
+  const handleUpdateEstimation = (updatedEstimation: any) => {
+    setEstimations(prev => 
+      prev.map(est => est.id === updatedEstimation.id ? updatedEstimation : est)
+    );
   };
 
   const filteredEstimations = estimations.filter((estimation) => {
@@ -240,11 +254,11 @@ export default function Estimations() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => console.log('View estimation:', estimation.id)}>
+                        <DropdownMenuItem onClick={() => handleViewDetails(estimation)}>
                           <Eye className="mr-2 h-4 w-4" />
                           View Details
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => console.log('Edit estimation:', estimation.id)}>
+                        <DropdownMenuItem onClick={() => handleViewDetails(estimation)}>
                           <Edit className="mr-2 h-4 w-4" />
                           Edit
                         </DropdownMenuItem>
@@ -272,6 +286,13 @@ export default function Estimations() {
         open={isWizardOpen} 
         onOpenChange={setIsWizardOpen}
         onComplete={handleNewEstimation}
+      />
+      
+      <EstimationDetailsDialog
+        open={isDetailsOpen}
+        onOpenChange={setIsDetailsOpen}
+        estimation={selectedEstimation}
+        onUpdate={handleUpdateEstimation}
       />
     </div>
   );
