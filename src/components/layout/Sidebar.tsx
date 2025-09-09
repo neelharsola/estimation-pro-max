@@ -20,7 +20,6 @@ interface SidebarProps {
 const navigation = [
   { name: "Dashboard", href: "/", icon: BarChart3 },
   { name: "Estimations", href: "/estimations", icon: Calculator },
-  { name: "Proposals", href: "/proposals", icon: FileText },
   { name: "Pricing", href: "/pricing", icon: DollarSign },
   { name: "Users", href: "/users", icon: Users },
   { name: "Settings", href: "/settings", icon: Settings },

@@ -18,30 +18,30 @@ import {
 
 const stats = [
   {
-    title: "Active Proposals",
-    value: "12",
-    change: "+2 from last week",
-    icon: FileText,
+    title: "Estimations",
+    value: "5",
+    change: "3 Completed, 2 Pending",
+    icon: Calculator,
     color: "text-blue-500"
+  },
+  {
+    title: "Proposals",
+    value: "3",
+    change: "2 Completed, 1 Pending",
+    icon: FileText,
+    color: "text-orange-500"
   },
   {
     title: "Pending Reviews",
     value: "8",
     change: "4 urgent",
     icon: Clock,
-    color: "text-orange-500"
-  },
-  {
-    title: "Revenue Pipeline",
-    value: "$847K",
-    change: "+12% this month",
-    icon: DollarSign,
     color: "text-green-500"
   },
   {
-    title: "Avg Delivery Time",
-    value: "14 days",
-    change: "-2 days improved",
+    title: "Active Projects",
+    value: "12",
+    change: "+2 from last week",
     icon: TrendingUp,
     color: "text-purple-500"
   }
@@ -105,10 +105,13 @@ export default function Dashboard() {
             <Users className="w-4 h-4" />
             Team View
           </Button>
-          <Button onClick={() => setIsWizardOpen(true)} className="gap-2 btn-primary">
-            <Plus className="w-4 h-4" />
-            New Estimation
-          </Button>
+          {/* Admin has view-only access */}
+          {false && (
+            <Button onClick={() => setIsWizardOpen(true)} className="gap-2 btn-primary">
+              <Plus className="w-4 h-4" />
+              New Estimation
+            </Button>
+          )}
         </div>
       </div>
 
@@ -187,18 +190,12 @@ export default function Dashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Button onClick={() => setIsWizardOpen(true)} variant="outline" className="w-full justify-start gap-3 h-12">
+            {/* Admin view-only - no creation buttons */}
+            <Button variant="outline" className="w-full justify-start gap-3 h-12" disabled>
               <Calculator className="w-5 h-5 text-primary" />
               <div className="text-left">
-                <p className="font-medium">Create New Estimation</p>
-                <p className="text-xs text-muted-foreground">Start a new project estimation</p>
-              </div>
-            </Button>
-            <Button variant="outline" className="w-full justify-start gap-3 h-12">
-              <FileText className="w-5 h-5 text-blue-500" />
-              <div className="text-left">
-                <p className="font-medium">Generate Proposal</p>
-                <p className="text-xs text-muted-foreground">Create client proposal from estimation</p>
+                <p className="font-medium">View Estimations</p>
+                <p className="text-xs text-muted-foreground">Browse all project estimations</p>
               </div>
             </Button>
             <Button variant="outline" className="w-full justify-start gap-3 h-12">
