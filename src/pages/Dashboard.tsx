@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -16,7 +16,7 @@ import {
   CheckCircle
 } from "lucide-react";
 
-const stats = [
+const initialStats = [
   {
     title: "Estimations",
     value: "5",
@@ -47,7 +47,7 @@ const stats = [
   }
 ];
 
-const recentEstimations = [
+const initialRecentEstimations = [
   {
     id: "EST-001",
     client: "Acme Corp",
@@ -89,6 +89,32 @@ const getStatusBadge = (status: string) => {
 
 export default function Dashboard() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [stats, setStats] = useState(initialStats);
+  const [recentEstimations, setRecentEstimations] = useState(initialRecentEstimations);
+
+  useEffect(() => {
+    import("@/lib/api").then(({ api }) => {
+      api.dashboard.summary().then((s: any) => {
+        setStats([
+          { title: "Estimations", value: String(s.active_estimations), change: "", icon: Calculator, color: "text-blue-500" },
+          { title: "Pending Reviews", value: String(s.pending_reviews), change: "", icon: Clock, color: "text-green-500" },
+          { title: "Pricing Ready", value: String(s.pricing_ready_estimations), change: "", icon: DollarSign, color: "text-orange-500" },
+          { title: "Active Projects", value: String(s.active_estimations), change: "", icon: TrendingUp, color: "text-purple-500" },
+        ]);
+      }).catch(() => {});
+      api.estimations.list().then((items: any[]) => {
+        const mapped = items.slice(0, 5).map((e: any) => ({
+          id: e.id,
+          client: e.client,
+          project: e.title,
+          status: e.status,
+          value: "$-",
+          progress: 0,
+        }));
+        setRecentEstimations(mapped);
+      }).catch(() => {});
+    });
+  }, []);
 
   return (
     <div className="space-y-6">

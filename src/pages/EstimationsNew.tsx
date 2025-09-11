@@ -43,6 +43,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import JsonExcelUpload from "@/components/forms/JsonExcelUpload";
 
 const initialEstimations = [
   {
@@ -199,6 +200,8 @@ export default function EstimationsNew() {
           </Button>
         </div>
       </div>
+
+      <JsonExcelUpload />
 
       {/* Create New Estimation Form */}
       {isNewEstimationOpen && (

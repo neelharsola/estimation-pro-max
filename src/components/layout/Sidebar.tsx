@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "react-router-dom";
 import { 
   Calculator, 
-  FileText, 
   DollarSign, 
   Settings, 
   Users, 
@@ -11,23 +10,25 @@ import {
   ChevronLeft,
   Building2
 } from "lucide-react";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 interface SidebarProps {
   isOpen: boolean;
   onToggle: () => void;
 }
 
-const navigation = [
-  { name: "Dashboard", href: "/", icon: BarChart3 },
-  { name: "Estimations", href: "/estimations", icon: Calculator },
-  { name: "Pricing", href: "/pricing", icon: DollarSign },
-  { name: "Users", href: "/users", icon: Users },
-  { name: "Settings", href: "/settings", icon: Settings },
-];
-
 export const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useCurrentUser();
+
+  const navigation = [
+    { name: "Dashboard", href: "/", icon: BarChart3, show: true },
+    { name: "Estimations", href: "/estimations", icon: Calculator, show: true },
+    { name: "Pricing", href: "/pricing", icon: DollarSign, show: true },
+    { name: "Users", href: "/users", icon: Users, show: user?.role === "admin" },
+    { name: "Settings", href: "/settings", icon: Settings, show: true },
+  ];
 
   return (
     <div 
@@ -63,8 +64,9 @@ export const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
 
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-2">
-        {navigation.map((item) => {
+        {navigation.filter(n => n.show).map((item) => {
           const isActive = location.pathname === item.href;
+          const Icon = item.icon as any;
           return (
             <Button
               key={item.name}
@@ -78,7 +80,7 @@ export const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
               )}
               onClick={() => navigate(item.href)}
             >
-              <item.icon className={cn("w-5 h-5", isOpen && "mr-3")} />
+              <Icon className={cn("w-5 h-5", isOpen && "mr-3")} />
               {isOpen && item.name}
             </Button>
           );

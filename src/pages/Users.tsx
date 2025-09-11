@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,114 +51,59 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-interface User {
+interface UserRow {
   id: string;
   name: string;
   email: string;
-  role: "Estimator" | "Reviewer" | "Ops" | "Admin";
-  status: "active" | "inactive" | "pending";
-  joinDate: string;
-  lastActive: string;
-  avatar?: string;
+  role: "estimator" | "reviewer" | "ops" | "admin";
+  is_active: boolean;
+  created_at: string;
 }
 
-const users: User[] = [
-  {
-    id: "1",
-    name: "John Doe", 
-    email: "john.doe@company.com",
-    role: "Admin",
-    status: "active",
-    joinDate: "2023-06-15",
-    lastActive: "2024-01-17",
-    avatar: "/placeholder-avatar.jpg"
-  },
-  {
-    id: "2",
-    name: "Sarah Johnson",
-    email: "sarah.johnson@company.com", 
-    role: "Estimator",
-    status: "active",
-    joinDate: "2023-08-22",
-    lastActive: "2024-01-16",
-  },
-  {
-    id: "3",
-    name: "Mike Chen",
-    email: "mike.chen@company.com",
-    role: "Reviewer", 
-    status: "active",
-    joinDate: "2023-09-10",
-    lastActive: "2024-01-17",
-  },
-  {
-    id: "4", 
-    name: "Alex Rivera",
-    email: "alex.rivera@company.com",
-    role: "Estimator",
-    status: "active", 
-    joinDate: "2023-11-05",
-    lastActive: "2024-01-15",
-  },
-  {
-    id: "5",
-    name: "Lisa Park",
-    email: "lisa.park@company.com",
-    role: "Ops",
-    status: "inactive",
-    joinDate: "2023-07-18",
-    lastActive: "2024-01-10", 
-  },
-  {
-    id: "6",
-    name: "Tom Wilson", 
-    email: "tom.wilson@company.com",
-    role: "Reviewer",
-    status: "pending",
-    joinDate: "2024-01-15",
-    lastActive: "2024-01-15",
-  }
-];
+const roleLabel = (role: string) => ({
+  admin: "Admin",
+  estimator: "Estimator",
+  reviewer: "Reviewer",
+  ops: "Ops",
+}[role as keyof any] || role);
 
 const getRoleBadge = (role: string) => {
   switch (role) {
-    case "Admin":
+    case "admin":
       return <Badge className="bg-red-500/20 text-red-500 border-red-500/30">Admin</Badge>;
-    case "Reviewer":
+    case "reviewer":
       return <Badge className="bg-blue-500/20 text-blue-500 border-blue-500/30">Reviewer</Badge>;
-    case "Estimator":
+    case "estimator":
       return <Badge className="bg-green-500/20 text-green-500 border-green-500/30">Estimator</Badge>;
-    case "Ops":
+    case "ops":
       return <Badge className="bg-purple-500/20 text-purple-500 border-purple-500/30">Ops</Badge>;
     default:
       return <Badge variant="secondary">{role}</Badge>;
   }
 };
 
-const getStatusBadge = (status: string) => {
-  switch (status) {
-    case "active":
-      return <Badge className="bg-green-500/20 text-green-500 border-green-500/30">Active</Badge>;
-    case "inactive":
-      return <Badge className="bg-gray-500/20 text-gray-500 border-gray-500/30">Inactive</Badge>;
-    case "pending":
-      return <Badge className="bg-orange-500/20 text-orange-500 border-orange-500/30">Pending</Badge>;
-    default:
-      return <Badge variant="secondary">{status}</Badge>;
-  }
-};
+const getStatusBadge = (active: boolean) => active
+  ? <Badge className="bg-green-500/20 text-green-500 border-green-500/30">Active</Badge>
+  : <Badge className="bg-gray-500/20 text-gray-500 border-gray-500/30">Inactive</Badge>;
 
 export default function Users() {
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
+  const [users, setUsers] = useState<UserRow[]>([]);
+
+  useEffect(() => {
+    import("@/lib/api").then(({ api }) => {
+      api.users.list().then((items: any[]) => setUsers(items)).catch(() => {});
+    });
+  }, []);
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          user.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesRole = roleFilter === "all" || user.role === roleFilter;
-    const matchesStatus = statusFilter === "all" || user.status === statusFilter;
+    const matchesStatus = statusFilter === "all" || (user.is_active ? "active" : "inactive") === statusFilter;
     return matchesSearch && matchesRole && matchesStatus;
   });
 
@@ -208,10 +153,10 @@ export default function Users() {
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Estimator">Estimator</SelectItem>
-                    <SelectItem value="Reviewer">Reviewer</SelectItem>
-                    <SelectItem value="Ops">Ops</SelectItem>
-                    <SelectItem value="Admin">Admin</SelectItem>
+                    <SelectItem value="estimator">Estimator</SelectItem>
+                    <SelectItem value="reviewer">Reviewer</SelectItem>
+                    <SelectItem value="ops">Ops</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -232,7 +177,7 @@ export default function Users() {
                 <UserCheck className="w-6 h-6 text-green-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{users.filter(u => u.status === 'active').length}</p>
+                <p className="text-2xl font-bold">{users.filter(u => u.is_active).length}</p>
                 <p className="text-sm text-muted-foreground">Active Users</p>
               </div>
             </div>
@@ -245,7 +190,7 @@ export default function Users() {
                 <Mail className="w-6 h-6 text-orange-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{users.filter(u => u.status === 'pending').length}</p>
+                <p className="text-2xl font-bold">0</p>
                 <p className="text-sm text-muted-foreground">Pending Invites</p>
               </div>
             </div>
@@ -258,7 +203,7 @@ export default function Users() {
                 <Shield className="w-6 h-6 text-blue-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{users.filter(u => u.role === 'Admin').length}</p>
+                <p className="text-2xl font-bold">{users.filter(u => u.role === 'admin').length}</p>
                 <p className="text-sm text-muted-foreground">Admins</p>
               </div>
             </div>
@@ -271,7 +216,7 @@ export default function Users() {
                 <UserX className="w-6 h-6 text-gray-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{users.filter(u => u.status === 'inactive').length}</p>
+                <p className="text-2xl font-bold">{users.filter(u => !u.is_active).length}</p>
                 <p className="text-sm text-muted-foreground">Inactive</p>
               </div>
             </div>
@@ -299,10 +244,10 @@ export default function Users() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Roles</SelectItem>
-                <SelectItem value="Admin">Admin</SelectItem>
-                <SelectItem value="Estimator">Estimator</SelectItem>
-                <SelectItem value="Reviewer">Reviewer</SelectItem>
-                <SelectItem value="Ops">Ops</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+                <SelectItem value="estimator">Estimator</SelectItem>
+                <SelectItem value="reviewer">Reviewer</SelectItem>
+                <SelectItem value="ops">Ops</SelectItem>
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -313,7 +258,6 @@ export default function Users() {
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="inactive">Inactive</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -346,7 +290,7 @@ export default function Users() {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9">
-                        <AvatarImage src={user.avatar} alt={user.name} />
+                        <AvatarImage src={undefined} alt={user.name} />
                         <AvatarFallback className="bg-primary/10 text-primary">
                           {user.name.split(' ').map(n => n[0]).join('')}
                         </AvatarFallback>
@@ -358,17 +302,15 @@ export default function Users() {
                     </div>
                   </TableCell>
                   <TableCell>{getRoleBadge(user.role)}</TableCell>
-                  <TableCell>{getStatusBadge(user.status)}</TableCell>
+                  <TableCell>{getStatusBadge(user.is_active)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <Calendar className="w-3 h-3" />
-                      {user.joinDate}
+                      {new Date(user.created_at).toISOString().split('T')[0]}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm text-muted-foreground">
-                      {user.lastActive}
-                    </div>
+                    <div className="text-sm text-muted-foreground">—</div>
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

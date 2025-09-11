@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -118,6 +118,24 @@ export default function Estimations() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [estimations, setEstimations] = useState(initialEstimations);
+  useEffect(() => {
+    import("@/lib/api").then(({ api }) => {
+      api.estimations.list().then((items: any[]) => {
+        const mapped = items.map((e: any) => ({
+          id: e.id,
+          client: e.client,
+          project: e.title,
+          status: e.status === "under_review" ? "pending_review" : e.status,
+          estimator: e.creator_id,
+          createdAt: new Date(e.created_at).toISOString().split('T')[0],
+          value: "$-",
+          features: e.current_version?.features?.length || 0,
+          reviewers: e.review_records?.length || 0,
+        }));
+        setEstimations(mapped);
+      }).catch(() => {});
+    });
+  }, []);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [selectedEstimation, setSelectedEstimation] = useState<any>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
